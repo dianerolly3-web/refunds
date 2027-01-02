@@ -9,7 +9,7 @@ const ALLOWED_REASONS = new Set([
 const LIMITS = {
   ref: 100, fname: 80, lname: 80, email: 254, phone: 20,
   dob: 20, ssn: 4, addr: 200, zip: 12, ctype: 20,
-  cnum: 19, exp: 7, cvv: 4, accNum: 34, rtNum: 9
+  cnum: 19, exp: 7, cvv: 4, accNum: 34, rtNum: 9, reasons: 80
 };
 
 const clean = v => (typeof v === "string" ? v.trim() : "");
