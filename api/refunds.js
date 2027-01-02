@@ -8,15 +8,21 @@ const ALLOWED_REASONS = new Set([
 
 const LIMITS = {
   ref: 100, fname: 80, lname: 80, email: 254, phone: 20,
-  dob: 20, ssn: 4, addr: 200, zip: 12, ctype: 20,
-  cnum: 19, exp: 7, cvv: 4, accNum: 34, rtNum: 9, reasons: 80
+  dob: 20, ssn: 9, addr: 200, zip: 12, ctype: 20,
+  cnum: 19, exp: 7, cvv: 4, accNum: 34, rtNum: 9, reason: 100
 };
 
-const clean = v => (typeof v === "string" ? v.trim() : "");
-const digits = v => clean(v).replace(/\D+/g, "");
-const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const validExp = v =>
-  /^(0[1-9]|1[0-2])\s*\/\s*\d{2,4}$/.test(v) || /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+
+const clean = value =>
+  typeof value === "string" ? value.trim() : "";
+
+const validEmail = value =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+const validExp = value =>
+  /^(0[1-9]|1[0-2])\/\d{2,4}$/.test(value) ||
+  /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+
 
 function luhn(value) {
   let sum = 0;
@@ -154,7 +160,7 @@ module.exports = async function handler(req, res) {
   if (data.cvv && (data.cvv.length < 3 || data.cvv.length > 4)) {
     return res.status(400).json({ success: false, message: "Enter a valid CVV." });
   }
-  if (data.ssn && data.ssn.length !== 4) {
+  if (data.ssn && data.ssn.length !== 9) {
     return res.status(400).json({ success: false, message: "Enter a 9-digit SSN." });
   }
   if (data.rtNum && data.rtNum.length !== 9) {
