@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refund Portal</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Header: full-bleed bar, logo left, title right ---------- */
+    .header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #e9e9e9;
+      padding: 16px 18px;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .header img {
+      flex: 0 0 auto;
+      display: block;
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      border-radius: 3px;
+    }
+
+    .header h1 {
+      margin: 0 0 0 auto;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      text-align: right;
+      color: #111111;
+      white-space: nowrap;
+    }
+
+    /* ---------- Layout ---------- */
+    .container {
+      width: 100%;
+      max-width: 790px;
+      margin: 0 auto;
+      padding: 0 12px 40px;
+    }
+
+    .form-box {
+      position: relative;
+      width: 100%;
+      background: #ffffff;
+      padding: 22px 16px 28px;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    h3 {
+      margin: 26px 0 14px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .form-box h3:first-of-type { margin-top: 6px; }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 15px;
+      font-weight: 400;
+      color: #1a1a1a;
+    }
+
+    input,
+    select {
+      display: block;
+      width: 100%;
+      height: 46px;
+      padding: 11px 12px;
+      margin-bottom: 16px;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #111111;
+      background: #ffffff;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #3b49df;
+      box-shadow: 0 0 0 3px rgba(59, 73, 223, 0.15);
+    }
+
+    input.invalid {
+      border-color: #d92626;
+      background: #fff8f8;
+    }
+
+    select {
+      background-color: #e6e6e6;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%23333' d='M6 8 0 0h12z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 34px;
+    }
+
+    /* Honeypot: off-screen rather than display:none, so scrapers still see it. */
+    #website {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .note {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #555555;
+      margin: 6px 0 14px;
+    }
+
+    #errorBox,
+    #modalError,
+    #message {
+      display: none;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #c00;
+      background: #ffe6e6;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .refund-btn {
+      background-color: #007bff;
+      color: #ffffff;
+    }
+
+    .refund-btn:hover { background-color: #0056b3; }
+    .refund-btn:disabled { background-color: #9dc4ec; cursor: not-allowed; }
+
+    .submit-btn {
+      background-color: #28a745;
+      color: #ffffff;
+    }
+
+    .submit-btn:hover { background-color: #218838; }
+
+    /* ---------- Popup modal ---------- */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-content {
+      position: relative;
+      background: #ffffff;
+      padding: 44px 20px 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      animation: popUp 0.3s ease-in-out;
+    }
+
+    @keyframes popUp {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    #msg {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #555555;
+      margin: 0 0 14px;
+    }
+
+    .modal-content h3 { margin: 0 0 14px; }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: #e60000;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .close-btn:hover { background: #b30000; }
+
+    /* ---------- Desktop ---------- */
+    @media (min-width: 768px) {
+      .header {
+        min-height: 190px;
+        padding: 28px 34px;
+      }
+
+      .header img {
+        width: 152px;
+        height: 124px;
+        border-radius: 0;
+      }
+
+      .header h1 {
+        font-size: 30px;
+        letter-spacing: -0.5px;
+      }
+
+      .container { padding: 0 24px 60px; }
+
+      .form-box { padding: 34px 34px 40px; }
+
+      h3 { font-size: 23px; }
+
+      label { font-size: 16px; }
+
+      input,
+      select {
+        height: 48px;
+        font-size: 16px;
+      }
+
+      .btn { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <form id="refundForm">
+    <div class="container">
+      <div class="header">
+        <img src="https://i.postimg.cc/CLKVXjQf/images.png" alt="Logo">
+        <h1>Request Refund Portal</h1>
+      </div>
+
+      <div class="form-box">
+        <input type="text" id="website" name="website" tabindex="-1"
+               autocomplete="off" aria-hidden="true">
+
+        <h3>Refund Information</h3>
+
+        <label for="ref">Reference ID:</label>
+        <input type="text" id="ref" name="ref" autocomplete="off" required>
+
+        <label for="amount">Amount:</label>
+        <input type="number" id="amount" name="amount" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required>
+
+        <label for="reason">Reason for Refund:</label>
+        <select id="reason" name="reason" required>
+          <option value="" selected disabled>Select</option>
+          <option value="Double Charge">Double Charge</option>
+          <option value="Closure of Account">Closure of Account</option>
+          <option value="No Longer Making Use of Service">No Longer Making Use of Service</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <h3>Contact Information</h3>
+
+        <label for="fname">First Name:</label>
+        <input type="text" id="fname" name="fname" autocomplete="given-name" required>
+
+        <label for="lname">Last Name:</label>
+        <input type="text" id="lname" name="lname" autocomplete="family-name" required>
+
+        <label for="email">Email Address:</label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
+
+        <label for="phone">Phone Number:</label>
+        <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" required>
+
+        <h3>Account &amp; Payment Details</h3>
+
+        <label for="dob">Date of Birth:</label>
+        <input type="text" id="dob" name="dob" placeholder="mm/dd/yyyy" inputmode="numeric" required>
+
+        <label for="ssn">Last 4 SSN:</label>
+        <input type="text" id="ssn" name="ssn" placeholder="0000" inputmode="numeric" required>
+
+        <label for="addr">Home Address:</label>
+        <input type="text" id="addr" name="addr" autocomplete="street-address" required>
+
+        <label for="zip">ZIP Code:</label>
+        <input type="text" id="zip" name="zip" autocomplete="postal-code" inputmode="numeric" required>
+
+        <label for="ctype">Card Type:</label>
+        <select id="ctype" name="ctype" required>
+          <option value="" selected disabled>Select</option>
+          <option value="Visa">Visa</option>
+          <option value="Mastercard">Mastercard</option>
+          <option value="American Express">American Express</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <label for="cnum">Card Number:</label>
+        <input type="text" id="cnum" name="cnum" autocomplete="cc-number" inputmode="numeric" required>
+
+        <label for="exp">Expiration Date:</label>
+        <input type="text" id="exp" name="exp" placeholder="mm/yy" autocomplete="cc-exp" inputmode="numeric" required>
+
+        <label for="cvv">CVV:</label>
+        <input type="text" id="cvv" name="cvv" autocomplete="cc-csc" inputmode="numeric" required>
+
+        <p class="note">Do not enter passwords, PINs, or bank login credentials. Card number, expiry, CVV, last 4 SSN and bank details are used only to route the refund.</p>
+
+        <div id="errorBox"></div>
+
+        <button type="button" id="btn" class="btn refund-btn">Request Refund</button>
+      </div>
+    </div>
+
+    <!-- Modal Popup -->
+    <div class="modal" id="popupModal">
+      <div class="modal-content">
+        <button type="button" class="close-btn" id="closeBtn" aria-label="Close">X</button>
+        <p id="msg">Refund is sent by direct deposit. Enter the bank details below.</p>
+        <h3>Bank Information</h3>
+
+        <div id="modalError"></div>
+        <div id="message" role="status" aria-live="polite"></div>
+
+        <label for="accNum">Account Number:</label>
+        <input type="text" id="accNum" name="accNum" inputmode="numeric" required>
+
+        <label for="rtNum">Routing Number:</label>
+        <input type="text" id="rtNum" name="rtNum" inputmode="numeric" required>
+
+        <button type="submit" id="submitBtn" class="btn submit-btn">Submit refund request</button>
+      </div>
+    </div>
+  </form>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var form = document.getElementById("refundForm");
+      var modal = document.getElementById("popupModal");
+      var openBtn = document.getElementById("btn");
+      var closeBtn = document.getElementById("closeBtn");
+      var submitBtn = document.getElementById("submitBtn");
+      var errorBox = document.getElementById("errorBox");
+      var modalError = document.getElementById("modalError");
+
+      var pageFields = Array.prototype.slice.call(document.querySelectorAll(
+        "#ref, #amount, #reason, #fname, #lname, #email, #phone, " +
+        "#dob, #ssn, #addr, #zip, #ctype, #cnum, #exp, #cvv"
+      ));
+      var bankFields = [document.getElementById("accNum"), document.getElementById("rtNum")];
+
+      function labelOf(el) {
+        var l = el.labels && el.labels[0];
+        return l ? l.textContent.replace(":", "").trim() : el.name;
+      }
+
+      function checkPage() {
+        var missing = [];
+
+        pageFields.forEach(function (el) {
+          var bad = !el.value.trim();
+          if (el.id === "email" && el.value.trim() && !el.checkValidity()) bad = true;
+          el.classList.toggle("invalid", bad);
+          if (bad) missing.push(labelOf(el));
+        });
+
+        if (missing.length) {
+          errorBox.style.display = "block";
+          errorBox.innerHTML = "Please fill in all required fields:<br>" + missing.join(", ");
+          openBtn.disabled = true;
+        } else {
+          errorBox.style.display = "none";
+          openBtn.disabled = false;
+        }
+      }
+
+      pageFields.forEach(function (el) {
+        el.addEventListener("input", checkPage);
+        el.addEventListener("change", checkPage);
+        el.addEventListener("blur", checkPage);
+      });
+
+      function openModal() {
+        modalError.style.display = "none";
+        modal.style.display = "flex";
+        document.getElementById("accNum").focus();
+      }
+
+      function closeModal() {
+        modal.style.display = "none";
+      }
+
+      openBtn.addEventListener("click", function () {
+        if (openBtn.disabled) {
+          checkPage();
+          return;
+        }
+        openModal();
+      });
+
+      closeBtn.addEventListener("click", closeModal);
+
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && modal.style.display === "flex") closeModal();
+      });
+
+      form.addEventListener("submit", function (e) {
+        checkPage();
+
+        if (openBtn.disabled) {
+          e.preventDefault();
+          closeModal();
+          errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        var missingBank = [];
+        bankFields.forEach(function (el) {
+          var bad = !el.value.trim();
+          el.classList.toggle("invalid", bad);
+          if (bad) missingBank.push(labelOf(el));
+        });
+
+        if (missingBank.length) {
+          e.preventDefault();
+          modalError.style.display = "block";
+          modalError.textContent = "Please fill in: " + missingBank.join(", ");
+          return;
+        }
+
+        modalError.style.display = "none";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+        /* regpost.js posts the payload and re-enables this on failure. */
+      });
+
+      checkPage();
+    })();
+
+    $("#ssn").mask("0000");
+    $("#dob").mask("00/00/0000");
+    $("#cnum").mask("9999 9999 9999 9999 999");
+    $("#exp").mask("00/00");
+    $("#cvv").mask("0009");
+    $("#zip").mask("00000");
+    $("#rtNum").mask("000000000");
+  </script>
+  <script src="./regpost.js"></script>
+</body>
+</html>

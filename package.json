@@ -1,0 +1,13 @@
+{
+  "name": "refund",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^13.10.0"
+  }
+}
