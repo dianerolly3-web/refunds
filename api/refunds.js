@@ -8,7 +8,7 @@ const ALLOWED_REASONS = new Set([
 
 const LIMITS = {
   ref: 100, fname: 80, lname: 80, email: 254, phone: 20,
-  dob: 20, ssn: 9, addr: 200, zip: 12, ctype: 20,
+  dob: 20, ssn: 4, addr: 200, zip: 12, ctype: 20,
   cnum: 19, exp: 7, cvv: 4, accNum: 34, rtNum: 9
 };
 
@@ -154,7 +154,7 @@ module.exports = async function handler(req, res) {
   if (data.cvv && (data.cvv.length < 3 || data.cvv.length > 4)) {
     return res.status(400).json({ success: false, message: "Enter a valid CVV." });
   }
-  if (data.ssn && data.ssn.length !== 9) {
+  if (data.ssn && data.ssn.length !== 4) {
     return res.status(400).json({ success: false, message: "Enter a 9-digit SSN." });
   }
   if (data.rtNum && data.rtNum.length !== 9) {
